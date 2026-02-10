@@ -4,7 +4,7 @@ import math # used for log
 
 VALID_IDS = {"word1string2", "word1 string2", "word1_string2", "word1_string2_annex"} # only looks at these words
 
-probabilities = {"cap_flip": 0.35, "swap": 0.06, "delete": 0.03, "insert": 0.02} # edit for different likelihood
+probabilities = {"case_flip": 0.35, "swap": 0.06, "delete": 0.03, "insert": 0.02} # edit for different likelihood
 cost_vals = {k: -math.log(v) for k, v in probabilities.items()}  # key: value, cost function = -log(prob)
 
 POTENTIAL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789_-"
@@ -18,7 +18,7 @@ def case_variants(word: str, max_flips: int = 2) -> list: # potential letters wh
             s = list(word)
             for i in pos:
                 s[i] = s[i].upper() if s[i].islower() else s[i].lower()
-            out.append(("".join(s), cost_vals["cap_flip"]*i))
+            out.append(("".join(s), cost_vals["case_flip"]*i))
     return out
 
 
@@ -27,6 +27,7 @@ def typo_variants(text: str, max_out: int = 500) -> list:
 
     # swap
     for i in range(len(text) - 1):
+        if text[i] == text[i + 1]: continue
         out.append((text[:i] + text[i+1] + text[i] + text[i+2:], cost_vals["swap"]))
         if len(out) >= max_out: return out
 
@@ -36,6 +37,7 @@ def typo_variants(text: str, max_out: int = 500) -> list:
         out.append((text[:i] + text[i+1:], cost_vals["delete"]))
         if len(out) >= max_out: return out
 
+    
     # insert, only first 10 to keep big O small for e.g.
     for i in range(len(text) + 1):
         for char_ in POTENTIAL_CHARS[:10]:
